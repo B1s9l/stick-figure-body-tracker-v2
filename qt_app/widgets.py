@@ -170,7 +170,8 @@ class AvatarWidget(BodyTrackerCard):
 
         hr = app_state.get_hr_snapshot()
         hr_stale = (time.time() - hr["last_seen"]) > HR_STALE_TIMEOUT_SEC if hr["last_seen"] else True
-        self._draw_heart(painter, (cx, neck[1] + 65), hr.get("bpm"), hr.get("connected"), hr_stale)
+        torso_center = ((neck[0] + hip_center[0]) / 2.0, (neck[1] + hip_center[1]) / 2.0)
+        self._draw_heart(painter, torso_center, hr.get("bpm"), hr.get("connected"), hr_stale)
 
     def _draw_line(self, painter, start, end, color, width: int):
         pen = QPen(color, width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
@@ -187,17 +188,24 @@ class AvatarWidget(BodyTrackerCard):
         label = str(bpm) if bpm is not None and connected and not stale else "--"
         painter.save()
 
-        heart_font = QFont("Arial", 120)
+        cx, cy = center
+        heart_rect = self.rect().adjusted(0, 0, 0, 0)
+        heart_rect.setLeft(int(cx - 70))
+        heart_rect.setRight(int(cx + 70))
+        heart_rect.setTop(int(cy - 70))
+        heart_rect.setBottom(int(cy + 70))
+
+        heart_font = QFont("Arial", 90)
         heart_font.setBold(True)
         painter.setFont(heart_font)
         painter.setPen(QColor(255, 70, 90))
-        painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "♥")
+        painter.drawText(heart_rect, Qt.AlignmentFlag.AlignCenter, "♥")
 
         bpm_font = QFont("Arial", 24)
         bpm_font.setBold(True)
         painter.setFont(bpm_font)
         painter.setPen(QColor(0, 0, 0))
-        painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, label)
+        painter.drawText(heart_rect, Qt.AlignmentFlag.AlignCenter, label)
         painter.restore()
 
 
